@@ -24,6 +24,31 @@ Per le denominazioni con una scheda su [WikiVino](https://wikivino.it) ci sono a
 
 I conteggi aggiornati sono su [wikivino.it/quante-denominazioni](https://wikivino.it/quante-denominazioni). Come sono raccolti e verificati i dati: [wikivino.it/metodo](https://wikivino.it/metodo).
 
+## Esempi d'uso
+
+Il CSV è in UTF-8 con BOM, così Excel mostra bene gli accenti. In Python va letto con `encoding="utf-8-sig"`, altrimenti la prima colonna si chiama `﻿nome`.
+
+```python
+import pandas as pd
+
+df = pd.read_csv("denominazioni.csv", encoding="utf-8-sig")
+
+# Le DOCG del Veneto
+df[(df.categoria == "DOCG") & df.regioni.str.contains("Veneto")].nome.tolist()
+```
+
+Nel JSON l'elenco è sotto la chiave `denominazioni`; `regioni`, `province` e `nomiAlternativi` sono liste.
+
+```sh
+# Le DOCG del Veneto
+jq -r '.denominazioni[] | select(.categoria == "DOCG" and (.regioni | index("Veneto"))) | .nome' denominazioni.json
+
+# Le denominazioni che prevedono il Nebbiolo
+jq -r '.denominazioni[] | select(.vitigni // "" | test("Nebbiolo")) | "\(.categoria)\t\(.nome)"' denominazioni.json
+```
+
+Per le denominazioni senza scheda, `tipo`, `vitigni`, `zona`, `tipologie` e `url` sono vuoti nel CSV e `null` nel JSON.
+
 ## Licenza
 
 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.it): puoi usare i dati liberamente, anche per scopi commerciali, citando WikiVino con un link a https://wikivino.it.
